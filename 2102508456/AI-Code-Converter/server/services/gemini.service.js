@@ -138,7 +138,7 @@ class GeminiService {
         err.status === 503;
 
       if (isRecoverable) {
-        const fallbackCascade = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+        const fallbackCascade = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3.8-flash'];
         const nextFallback = fallbackCascade.find((m) => !tried.includes(m));
         if (nextFallback) {
           console.warn(`[GeminiService] Model ${modelToUse} failed, automatically retrying with fallback ${nextFallback}...`);
@@ -356,3 +356,4 @@ Provide your response in the following structured format:
 }
 
 module.exports = new GeminiService();
+
