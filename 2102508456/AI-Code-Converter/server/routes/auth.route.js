@@ -1,4 +1,4 @@
-const authService = require('../services/auth.service');
+﻿const authService = require('../services/auth.service');
 const config = require('../config');
 const { isAllowedOrigin } = require('../config/origins');
 
@@ -7,6 +7,9 @@ const { isAllowedOrigin } = require('../config/origins');
  * Issues a short-lived HMAC-SHA256 signed HttpOnly session cookie for allowlisted browser origins.
  */
 function issueSession(req, res) {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
   const originHeader = req.headers['origin'] || req.headers['referer'];
   if (!isAllowedOrigin(originHeader, req.headers['host'])) {
     return res.status(403).json({
@@ -48,7 +51,7 @@ async function generateKey(req, res) {
     const result = await authService.generateApiKey(name || 'API Consumer');
     return res.status(201).json({
       success: true,
-      message: '⚠️ Store this API key securely. It will NOT be shown again.',
+      message: 'âš ï¸ Store this API key securely. It will NOT be shown again.',
       keyId: result.keyId,
       apiKey: result.apiKey,
       name: result.name,
