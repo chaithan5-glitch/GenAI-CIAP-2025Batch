@@ -17,8 +17,8 @@ module.exports = {
   nodeEnv: process.env.NODE_ENV || 'development',
   gemini: {
     apiKey: (process.env.GEMINI_API_KEY || '').trim(),
-    model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
-    fallbackModel: 'gemini-2.5-flash-lite',
+    model: process.env.GEMINI_MODEL || 'gemini-3.8-flash',
+    fallbackModel: 'gemini-4-hydrogen',
   },
   mongodb: {
     uri: process.env.MONGODB_URI || '',

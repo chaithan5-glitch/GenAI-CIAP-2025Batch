@@ -594,7 +594,7 @@ describe('Default API Key & Serverless DB Reliability', () => {
         targetLang: 'python',
       });
       assert.strictEqual(res.convertedCode, 'print("ok")');
-      assert.strictEqual(res.modelUsed, 'gemini-2.5-flash-lite');
+      assert.strictEqual(res.modelUsed, 'gemini-4-hydrogen');
     } finally {
       geminiService.getClient = origGetClient;
       geminiService.modelName = origModelName;
