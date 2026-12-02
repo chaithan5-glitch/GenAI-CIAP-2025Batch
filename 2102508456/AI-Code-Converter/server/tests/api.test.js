@@ -567,17 +567,27 @@ describe('Default API Key & Serverless DB Reliability', () => {
     }
   });
 
-  test('GeminiService reports actual fallback model used when primary model fails', async () => {
+  test('GeminiService reports actual fallback model used when primary model fails without retrying primary', async () => {
     const origGetClient = geminiService.getClient.bind(geminiService);
     const origModelName = geminiService.modelName;
+    const origFallbackModelName = geminiService.fallbackModelName;
     try {
-      geminiService.modelName = 'gemini-2.5-flash';
+      if (!process.env.GEMINI_MODEL) {
+        assert.strictEqual(config.gemini.model, 'gemini-3.5-flash-lite');
+      }
+      assert.strictEqual(config.gemini.fallbackModel, 'gemini-4-hydrogen');
+      assert.notStrictEqual(config.gemini.fallbackModel, config.gemini.model, 'Fallback model must be distinct from primary');
+
+      geminiService.modelName = 'gemini-3.5-flash-lite';
+      geminiService.fallbackModelName = 'gemini-4-hydrogen';
+      const attemptedModels = [];
       geminiService.getClient = () => ({
         type: 'genai',
         client: {
           models: {
             generateContent: async ({ model }) => {
-              if (model === 'gemini-2.5-flash') {
+              attemptedModels.push(model);
+              if (model === 'gemini-3.5-flash-lite') {
                 const err = new Error('Model not found (404)');
                 err.status = 404;
                 throw err;
@@ -595,9 +605,11 @@ describe('Default API Key & Serverless DB Reliability', () => {
       });
       assert.strictEqual(res.convertedCode, 'print("ok")');
       assert.strictEqual(res.modelUsed, 'gemini-4-hydrogen');
+      assert.deepStrictEqual(attemptedModels, ['gemini-3.5-flash-lite', 'gemini-4-hydrogen']);
     } finally {
       geminiService.getClient = origGetClient;
       geminiService.modelName = origModelName;
+      geminiService.fallbackModelName = origFallbackModelName;
     }
   });
 });

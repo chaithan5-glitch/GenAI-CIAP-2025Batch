@@ -138,11 +138,24 @@ class GeminiService {
         err.status === 503;
 
       if (isRecoverable) {
-        const fallbackCascade = ['gemini-4-hydrogen'];
+        const fallbackCascade = [this.fallbackModelName].filter(
+          (m) => m && m !== this.modelName
+        );
         const nextFallback = fallbackCascade.find((m) => !tried.includes(m));
         if (nextFallback) {
           console.warn(`[GeminiService] Model ${modelToUse} failed, automatically retrying with fallback ${nextFallback}...`);
-          return this.generateTextWithMeta(prompt, nextFallback, apiKeyOverride, tried);
+
+          try {
+            return await this.generateTextWithMeta(prompt, nextFallback, apiKeyOverride, tried);
+          } catch (fallbackErr) {
+            console.error(
+              `[GeminiService] Fallback model ${nextFallback} also failed:`,
+              fallbackErr.message,
+              'Status:', fallbackErr.status,
+              'Code:', fallbackErr.code
+            );
+            throw fallbackErr;
+          }
         }
       }
       throw err;
